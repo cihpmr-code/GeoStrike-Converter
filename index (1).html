@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Notaciones - Geología Estructural</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #27ae60;
+            --accent-color: #e74c3c;
+            --dark-primary: #2c3e50;
+            --dark-secondary: #34495e;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 4px 8px rgba(0,0,0,0.1);
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --white: #2c3e50;
+            --light-bg: #34495e;
+            --dark-primary: #ecf0f1;
+            --dark-secondary: #bdc3c7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            transition: var(--transition);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--dark-primary) 0%, var(--dark-secondary) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .input-section {
+            background: var(--light-bg);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid var(--primary-color);
+            transition: var(--transition);
+        }
+        
+        .input-section h2 {
+            color: var(--dark-primary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-primary);
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--white);
+            color: var(--dark-primary);
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .input-hint {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-top: 4px;
+        }
+        
+        .input-error {
+            color: var(--accent-color);
+            font-size: 0.8rem;
+            margin-top: 4px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+        
+        .input-error.show {
+            opacity: 1;
+        }
+        
+        .convert-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary-color), #2980b9);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .convert-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .results-section {
+            background: var(--light-bg);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid var(--secondary-color);
+            transition: var(--transition);
+        }
+        
+        .results-section h2 {
+            color: var(--dark-primary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .notation-result {
+            background: var(--white);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: var(--border-radius);
+            border-left: 3px solid var(--secondary-color);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        
+        .notation-result.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .notation-result h3 {
+            color: var(--secondary-color);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .notation-result .value {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--dark-primary);
+        }
+        
+        .copy-btn {
+            float: right;
+            background: none;
+            border: 1px solid var(--secondary-color);
+            color: var(--secondary-color);
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+        
+        .copy-btn:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .visualization {
+            grid-column: 1 / -1;
+            background: var(--light-bg);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .visualization h2 {
+            color: var(--dark-primary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .compass-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        
+        #compass {
+            background: var(--white);
+            border-radius: 50%;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .values-display {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-color);
+            min-width: 200px;
+            transition: var(--transition);
+        }
+        
+        .values-display h3 {
+            color: var(--dark-primary);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .value-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .value-item:last-child {
+            border-bottom: none;
+        }
+        
+        .value-label {
+            font-weight: 600;
+            color: var(--dark-primary);
+        }
+        
+        .value-number {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: var(--dark-primary);
+            font-size: 1.1rem;
+        }
+        
+        .history-section {
+            grid-column: 1 / -1;
+            background: var(--light-bg);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            transition: var(--transition);
+        }
+        
+        .history-section h3 {
+            color: var(--dark-primary);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .history-item {
+            background: var(--white);
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            font-size: 0.9rem;
+            color: var(--dark-primary);
+            transition: var(--transition);
+        }
+        
+        .export-section {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        
+        .export-btn {
+            padding: 8px 16px;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .creator-info {
+            margin-top: 30px;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--dark-primary), var(--dark-secondary));
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .creator-info h4 {
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .creator-info p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transform: translateX(400px);
+            transition: var(--transition);
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .compass-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            #compass {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .export-section {
+                flex-wrap: wrap;
+            }
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Animaciones para las líneas del compás */
+        .strike-line-animated {
+            stroke-dasharray: 560;
+            stroke-dashoffset: 560;
+            animation: drawLine 1s ease-out forwards;
+        }
+        
+        .dip-line-animated {
+            stroke-dasharray: 280;
+            stroke-dashoffset: 280;
+            animation: drawLine 1s ease-out 0.5s forwards;
+        }
+        
+        @keyframes drawLine {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">🌙 Modo Oscuro</button>
+            <h1>Conversor de Notaciones</h1>
+            <p>Geología Estructural - Rumbo y Buzamiento</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2>Entrada: Right Hand Rule (RHR)</h2>
+                <div class="input-group">
+                    <label for="azimut-rumbo">Azimut del Rumbo (0-360°):</label>
+                    <input type="number" id="azimut-rumbo" min="0" max="360" step="0.1" placeholder="Ej: 45" aria-label="Azimut del rumbo entre 0 y 360 grados">
+                    <div class="input-hint">Ingrese un valor entre 0° y 360° (ejemplo: 45.5)</div>
+                    <div class="input-error" id="azimut-error"></div>
+                </div>
+                <div class="input-group">
+                    <label for="buzamiento">Buzamiento (0-90°):</label>
+                    <input type="number" id="buzamiento" min="0" max="90" step="0.1" placeholder="Ej: 30" aria-label="Buzamiento entre 0 y 90 grados">
+                    <div class="input-hint">Ingrese un valor entre 0° y 90° (ejemplo: 30.0)</div>
+                    <div class="input-error" id="buzamiento-error"></div>
+                </div>
+                <button class="convert-btn" onclick="convertNotations()" aria-label="Convertir valores a diferentes notaciones">
+                    Convertir Notaciones
+                </button>
+            </div>
+            
+            <div class="results-section">
+                <h2>Resultados de Conversión</h2>
+                <div id="results">
+                    <p style="color: #7f8c8d; font-style: italic;">Ingrese los valores y presione "Convertir Notaciones" para ver los resultados.</p>
+                </div>
+                <div class="export-section" id="export-section" style="display: none;">
+                    <button class="export-btn" onclick="exportResults('txt')" aria-label="Exportar resultados como archivo de texto">Exportar TXT</button>
+                    <button class="export-btn" onclick="exportResults('csv')" aria-label="Exportar resultados como archivo CSV">Exportar CSV</button>
+                </div>
+            </div>
+            
+            <div class="history-section" id="history-section" style="display: none;">
+                <h3>Historial de Conversiones</h3>
+                <div id="history-list"></div>
+                <button class="export-btn" onclick="clearHistory()" style="margin-top: 10px;" aria-label="Limpiar historial de conversiones">Limpiar Historial</button>
+            </div>
+            
+            <div class="visualization">
+                <h2>Visualización Gráfica</h2>
+                <div class="compass-container">
+                    <svg id="compass" width="400" height="400" viewBox="0 0 400 400" aria-label="Representación gráfica del rumbo y buzamiento">
+                        <!-- Círculo exterior -->
+                        <circle cx="200" cy="200" r="180" fill="none" stroke="#34495e" stroke-width="2"/>
+                        
+                        <!-- Líneas cardinales -->
+                        <line x1="200" y1="30" x2="200" y2="60" stroke="#e74c3c" stroke-width="3"/>
+                        <line x1="200" y1="340" x2="200" y2="370" stroke="#e74c3c" stroke-width="2"/>
+                        <line x1="30" y1="200" x2="60" y2="200" stroke="#e74c3c" stroke-width="2"/>
+                        <line x1="340" y1="200" x2="370" y2="200" stroke="#e74c3c" stroke-width="2"/>
+                        
+                        <!-- Etiquetas cardinales -->
+                        <text x="200" y="25" text-anchor="middle" font-size="20" font-weight="bold" fill="#e74c3c">N</text>
+                        <text x="200" y="390" text-anchor="middle" font-size="20" font-weight="bold" fill="#e74c3c">S</text>
+                        <text x="15" y="205" text-anchor="middle" font-size="20" font-weight="bold" fill="#e74c3c">W</text>
+                        <text x="385" y="205" text-anchor="middle" font-size="20" font-weight="bold" fill="#e74c3c">E</text>
+                        
+                        <!-- Graduaciones cada 30° -->
+                        <g id="graduations"></g>
+                        
+                        <!-- Línea de rumbo -->
+                        <line id="strike-line" x1="200" y1="200" x2="200" y2="200" stroke="#3498db" stroke-width="4" opacity="0"/>
+                        
+                        <!-- Línea de buzamiento -->
+                        <line id="dip-line" x1="200" y1="200" x2="200" y2="200" stroke="#27ae60" stroke-width="4" opacity="0"/>
+                        
+                        <!-- Flecha de buzamiento -->
+                        <polygon id="dip-arrow" points="0,0 0,0 0,0" fill="#27ae60" opacity="0"/>
+                        
+                        <!-- Centro -->
+                        <circle cx="200" cy="200" r="4" fill="#2c3e50"/>
+                    </svg>
+                    
+                    <div class="values-display" id="values-display" style="opacity: 0;">
+                        <h3>Valores Medidos</h3>
+                        <div class="value-item">
+                            <span class="value-label">Azimut Rumbo:</span>
+                            <span class="value-number" id="display-azimut">-°</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-label">Buzamiento:</span>
+                            <span class="value-number" id="display-buzamiento">-°</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-label">Azimut Buzamiento:</span>
+                            <span class="value-number" id="display-azimut-buz">-°</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="creator-info">
+                    <h4>Desarrollado por:</h4>
+                    <p><strong>Christian Iván Hoil Pérez</strong></p>
+                    <p>Conversor de Notaciones - Geología Estructural</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Configuración y estado de la aplicación
+        class GeologyConverter {
+            constructor() {
+                this.history = JSON.parse(localStorage.getItem('geologyHistory')) || [];
+                this.theme = localStorage.getItem('theme') || 'light';
+                this.init();
+            }
+            
+            init() {
+                this.initializeCompass();
+                this.setupEventListeners();
+                this.applyTheme();
+                this.displayHistory();
+            }
+            
+            setupEventListeners() {
+                const azimutInput = document.getElementById('azimut-rumbo');
+                const buzamientoInput = document.getElementById('buzamiento');
+                
+                azimutInput.addEventListener('input', () => this.validateInput('azimut-rumbo', 'azimut-error', 0, 360));
+                buzamientoInput.addEventListener('input', () => this.validateInput('buzamiento', 'buzamiento-error', 0, 90));
+                
+                document.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.convertNotations();
+                });
+            }
+            
+            // Crear graduaciones en el compás
+            initializeCompass() {
+                const graduations = document.getElementById('graduations');
+                for (let i = 0; i < 360; i += 30) {
+                    const angle = i * Math.PI / 180;
+                    const x1 = 200 + 170 * Math.sin(angle);
+                    const y1 = 200 - 170 * Math.cos(angle);
+                    const x2 = 200 + 160 * Math.sin(angle);
+                    const y2 = 200 - 160 * Math.cos(angle);
+                    
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', x1);
+                    line.setAttribute('y1', y1);
+                    line.setAttribute('x2', x2);
+                    line.setAttribute('y2', y2);
+                    line.setAttribute('stroke', '#95a5a6');
+                    line.setAttribute('stroke-width', '1');
+                    graduations.appendChild(line);
+                    
+                    // Añadir números cada 30°
+                    if (i % 30 === 0 && i !== 0) {
+                        const textX = 200 + 145 * Math.sin(angle);
+                        const textY = 200 - 145 * Math.cos(angle);
+                        
+                        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                        text.setAttribute('x', textX);
+                        text.setAttribute('y', textY + 4);
+                        text.setAttribute('text-anchor', 'middle');
+                        text.setAttribute('font-size', '12');
+                        text.setAttribute('fill', '#7f8c8d');
+                        text.textContent = i + '°';
+                        graduations.appendChild(text);
+                    }
+                }
+            }
+
+            validateInput(inputId, errorId, min, max) {
+                const input = document.getElementById(inputId);
+                const errorDiv = document.getElementById(errorId);
+                const value = parseFloat(input.value);
+                
+                if (input.value === '') {
+                    errorDiv.textContent = '';
+                    errorDiv.classList.remove('show');
+                    return true;
+                }
+                
+                if (isNaN(value)) {
+                    errorDiv.textContent = 'Debe ser un número válido';
+                    errorDiv.classList.add('show');
+                    return false;
+                }
+                
+                if (value < min || value > max) {
+                    errorDiv.textContent = `Debe estar entre ${min}° y ${max}°`;
+                    errorDiv.classList.add('show');
+                    return false;
+                }
+                
+                errorDiv.textContent = '';
+                errorDiv.classList.remove('show');
+                return true;
+            }
+
+            formatQuadrant(angle) {
+                if (angle >= 0 && angle < 90) return "NE (000°–090°)";
+                if (angle >= 90 && angle < 180) return "SE (090°–180°)";
+                if (angle >= 180 && angle < 270) return "SW (180°–270°)";
+                return "NW (270°–360°)";
+            }
+
+            // Conversión principal: RHR a Strike/Dip
+            convertRHRToStrikeDip(azimutRumbo, buzamiento) {
+                let rumbo, cuadranteRumbo;
+                
+                // Strike = rumbo bidireccional de la línea de intersección
+                if (azimutRumbo <= 90) {
+                    rumbo = azimutRumbo;
+                    cuadranteRumbo = "NE";
+                } else if (azimutRumbo <= 180) {
+                    rumbo = 180 - azimutRumbo;
+                    cuadranteRumbo = "SE";
+                } else if (azimutRumbo <= 270) {
+                    rumbo = azimutRumbo - 180;
+                    cuadranteRumbo = "SW";
+                } else {
+                    rumbo = 360 - azimutRumbo;
+                    cuadranteRumbo = "NW";
+                }
+                
+                // Dip = dirección perpendicular al strike (90° hacia la derecha usando RHR)
+                let azimutBuzamiento = (azimutRumbo + 270) % 360;
+                let cuadranteBuzamiento = this.formatQuadrant(azimutBuzamiento);
+                
+                return {
+                    rumbo: Math.abs(rumbo),
+                    cuadranteRumbo,
+                    buzamiento,
+                    cuadranteBuzamiento,
+                    azimutBuzamiento
+                };
+            }
+
+            convertNotations() {
+                const azimutRumboInput = document.getElementById('azimut-rumbo').value;
+                const buzamientoInput = document.getElementById('buzamiento').value;
+                
+                const azimutRumbo = parseFloat(azimutRumboInput);
+                const buzamiento = parseFloat(buzamientoInput);
+                
+                // Validar entradas
+                const azimutValid = this.validateInput('azimut-rumbo', 'azimut-error', 0, 360);
+                const buzamientoValid = this.validateInput('buzamiento', 'buzamiento-error', 0, 90);
+                
+                if (!azimutValid || !buzamientoValid || isNaN(azimutRumbo) || isNaN(buzamiento)) {
+                    return;
+                }
+                
+                // Realizar conversión
+                const conversion = this.convertRHRToStrikeDip(azimutRumbo, buzamiento);
+                const azimutBuzamiento = (azimutRumbo + 270) % 360;
+                
+                // Crear resultados
+                const results = [
+                    {
+                        title: "1. Rumbo/Echado (Strike/Dip)",
+                        value: `N ${conversion.rumbo.toFixed(1)}° ${conversion.cuadranteRumbo} / ${buzamiento.toFixed(1)}° ${conversion.cuadranteBuzamiento.split(' ')[0]}`
+                    },
+                    {
+                        title: "2. Azimut/Inclinación",
+                        value: `${azimutRumbo.toFixed(1)}° / ${buzamiento.toFixed(1)}° ${conversion.cuadranteBuzamiento.split(' ')[0]}`
+                    },
+                    {
+                        title: "3. Azimut del Buzamiento/Buzamiento",
+                        value: `${azimutBuzamiento.toFixed(1)}° / ${buzamiento.toFixed(1)}°`
+                    },
+                    {
+                        title: "4. Right Hand Rule (RHR) - Entrada",
+                        value: `${azimutRumbo.toFixed(1)}° / ${buzamiento.toFixed(1)}°`
+                    }
+                ];
+                
+                // Mostrar resultados con animación
+                this.displayResults(results);
+                
+                // Actualizar visualización
+                this.updateVisualization(azimutRumbo, buzamiento);
+                
+                // Guardar en historial
+                this.addToHistory(azimutRumbo, buzamiento, results);
+                
+                // Mostrar valores en la gráfica
+                document.getElementById('display-azimut').textContent = azimutRumbo.toFixed(1) + '°';
+                document.getElementById('display-buzamiento').textContent = buzamiento.toFixed(1) + '°';
+                document.getElementById('display-azimut-buz').textContent = azimutBuzamiento.toFixed(1) + '°';
+                document.getElementById('values-display').style.opacity = '1';
+                
+                // Mostrar botones de exportación
+                document.getElementById('export-section').style.display = 'flex';
+                
+                this.currentResults = results;
+                this.showToast('Conversión completada exitosamente');
+            }
+
+            displayResults(results) {
+                const resultsDiv = document.getElementById('results');
+                resultsDiv.innerHTML = '';
+                
+                results.forEach((result, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'notation-result';
+                    div.innerHTML = `
+                        <h3>${result.title}</h3>
+                        <div class="value">${result.value}</div>
+                        <button class="copy-btn" onclick="converter.copyToClipboard('${result.value}')" aria-label="Copiar resultado">Copiar</button>
+                    `;
+                    resultsDiv.appendChild(div);
+                    
+                    // Animación de aparición
+                    setTimeout(() => {
+                        div.classList.add('show');
+                    }, index * 100);
+                });
+            }
+
+            updateVisualization(azimutRumbo, buzamiento) {
+                const centerX = 200;
+                const centerY = 200;
+                const radius = 140;
+                
+                // Convertir a radianes (SVG usa sistema donde 0° es arriba)
+                const strikeAngleRad = azimutRumbo * Math.PI / 180;
+                const dipAngleRad = (azimutRumbo + 270) * Math.PI / 180;
+                
+                // Calcular puntos para línea de rumbo (bidireccional)
+                const strikeX1 = centerX - radius * Math.sin(strikeAngleRad);
+                const strikeY1 = centerY + radius * Math.cos(strikeAngleRad);
+                const strikeX2 = centerX + radius * Math.sin(strikeAngleRad);
+                const strikeY2 = centerY - radius * Math.cos(strikeAngleRad);
+                
+                // Calcular punto para línea de buzamiento
+                const dipX = centerX + radius * Math.sin(dipAngleRad);
+                const dipY = centerY - radius * Math.cos(dipAngleRad);
+                
+                // Actualizar línea de rumbo con animación
+                const strikeLine = document.getElementById('strike-line');
+                strikeLine.setAttribute('x1', strikeX1);
+                strikeLine.setAttribute('y1', strikeY1);
+                strikeLine.setAttribute('x2', strikeX2);
+                strikeLine.setAttribute('y2', strikeY2);
+                strikeLine.setAttribute('opacity', '1');
+                strikeLine.classList.add('strike-line-animated');
+                
+                // Actualizar línea de buzamiento con animación
+                const dipLine = document.getElementById('dip-line');
+                dipLine.setAttribute('x1', centerX);
+                dipLine.setAttribute('y1', centerY);
+                dipLine.setAttribute('x2', dipX);
+                dipLine.setAttribute('y2', dipY);
+                dipLine.setAttribute('opacity', '1');
+                dipLine.classList.add('dip-line-animated');
+                
+                // Crear flecha para indicar dirección de buzamiento
+                const arrowSize = 10;
+                const arrowX = dipX;
+                const arrowY = dipY;
+                const arrowAngle = dipAngleRad;
+                
+                const arrow1X = arrowX - arrowSize * Math.cos(arrowAngle - Math.PI/6);
+                const arrow1Y = arrowY + arrowSize * Math.sin(arrowAngle - Math.PI/6);
+                const arrow2X = arrowX - arrowSize * Math.cos(arrowAngle + Math.PI/6);
+                const arrow2Y = arrowY + arrowSize * Math.sin(arrowAngle + Math.PI/6);
+                
+                const dipArrow = document.getElementById('dip-arrow');
+                dipArrow.setAttribute('points', `${arrowX},${arrowY} ${arrow1X},${arrow1Y} ${arrow2X},${arrow2Y}`);
+                dipArrow.setAttribute('opacity', '1');
+            }
+
+            addToHistory(azimutRumbo, buzamiento, results) {
+                const historyItem = {
+                    timestamp: new Date().toLocaleString(),
+                    azimutRumbo: azimutRumbo.toFixed(1),
+                    buzamiento: buzamiento.toFixed(1),
+                    results: results
+                };
+                
+                this.history.unshift(historyItem);
+                
+                // Mantener solo las últimas 10 conversiones
+                if (this.history.length > 10) {
+                    this.history = this.history.slice(0, 10);
+                }
+                
+                localStorage.setItem('geologyHistory', JSON.stringify(this.history));
+                this.displayHistory();
+            }
+
+            displayHistory() {
+                const historySection = document.getElementById('history-section');
+                const historyList = document.getElementById('history-list');
+                
+                if (this.history.length === 0) {
+                    historySection.style.display = 'none';
+                    return;
+                }
+                
+                historySection.style.display = 'block';
+                historyList.innerHTML = '';
+                
+                this.history.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    div.innerHTML = `
+                        <strong>${item.timestamp}</strong> - 
+                        Azimut: ${item.azimutRumbo}°, Buzamiento: ${item.buzamiento}° 
+                        <button class="copy-btn" onclick="converter.restoreFromHistory(${index})" style="margin-left: 10px;">Restaurar</button>
+                    `;
+                    historyList.appendChild(div);
+                });
+            }
+
+            restoreFromHistory(index) {
+                const item = this.history[index];
+                document.getElementById('azimut-rumbo').value = item.azimutRumbo;
+                document.getElementById('buzamiento').value = item.buzamiento;
+                this.convertNotations();
+                this.showToast('Valores restaurados del historial');
+            }
+
+            clearHistory() {
+                this.history = [];
+                localStorage.removeItem('geologyHistory');
+                this.displayHistory();
+                this.showToast('Historial limpiado');
+            }
+
+            copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    this.showToast('Copiado al portapapeles');
+                }).catch(() => {
+                    // Fallback para navegadores sin soporte
+                    const textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    this.showToast('Copiado al portapapeles');
+                });
+            }
+
+            exportResults(format) {
+                if (!this.currentResults) {
+                    this.showToast('No hay resultados para exportar');
+                    return;
+                }
+
+                const timestamp = new Date().toISOString().split('T')[0];
+                let content, filename, mimeType;
+
+                if (format === 'txt') {
+                    content = `Conversor de Notaciones Geológicas\n`;
+                    content += `Fecha: ${new Date().toLocaleString()}\n`;
+                    content += `=====================================\n\n`;
+                    
+                    this.currentResults.forEach(result => {
+                        content += `${result.title}\n`;
+                        content += `${result.value}\n\n`;
+                    });
+                    
+                    filename = `notaciones_geologicas_${timestamp}.txt`;
+                    mimeType = 'text/plain';
+                    
+                } else if (format === 'csv') {
+                    content = `Tipo de Notación,Valor,Fecha\n`;
+                    this.currentResults.forEach(result => {
+                        content += `"${result.title}","${result.value}","${new Date().toLocaleString()}"\n`;
+                    });
+                    
+                    filename = `notaciones_geologicas_${timestamp}.csv`;
+                    mimeType = 'text/csv';
+                }
+
+                const blob = new Blob([content], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                this.showToast(`Archivo ${format.toUpperCase()} descargado`);
+            }
+
+            applyTheme() {
+                document.documentElement.setAttribute('data-theme', this.theme);
+                const themeButton = document.querySelector('.theme-toggle');
+                if (this.theme === 'dark') {
+                    themeButton.textContent = '☀️ Modo Claro';
+                } else {
+                    themeButton.textContent = '🌙 Modo Oscuro';
+                }
+            }
+
+            toggleTheme() {
+                this.theme = this.theme === 'light' ? 'dark' : 'light';
+                localStorage.setItem('theme', this.theme);
+                this.applyTheme();
+                this.showToast(`Tema ${this.theme === 'dark' ? 'oscuro' : 'claro'} activado`);
+            }
+
+            showToast(message) {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Inicializar la aplicación
+        const converter = new GeologyConverter();
+
+        // Funciones globales para compatibilidad con onclick
+        function convertNotations() {
+            converter.convertNotations();
+        }
+
+        function toggleTheme() {
+            converter.toggleTheme();
+        }
+
+        function exportResults(format) {
+            converter.exportResults(format);
+        }
+
+        function clearHistory() {
+            converter.clearHistory();
+        }
+
+        // Service Worker para funcionalidad offline (opcional)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Solo registrar si existe el archivo
+                // navigator.serviceWorker.register('/sw.js');
+            });
+        }
+    </script>
+</body>
+</html>
